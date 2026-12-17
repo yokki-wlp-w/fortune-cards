@@ -20,6 +20,8 @@ export interface CardRecord extends Syncable {
   engineVersion: string
   /** 算出結果のキャッシュ（バージョンが違えば再計算する） */
   derived: DerivedChart
+  /** 利用者自身のカード（その場で診断の相性相手になる） */
+  isSelf?: boolean
   createdAt: number
 }
 
@@ -121,10 +123,24 @@ export async function saveCard(input: CardInput): Promise<string> {
     memo: input.memo?.trim() || undefined,
     engineVersion: ENGINE_VERSION,
     derived,
+    isSelf: existing?.isSelf,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   })
   return id
+}
+
+/** 自分のカードを1枚に決める（他のカードの「自分」は外す）。id が null なら解除 */
+export async function setSelfCard(id: string | null): Promise<void> {
+  const now = Date.now()
+  await db.transaction('rw', db.cards, async () => {
+    const current = await db.cards.filter((c) => !!c.isSelf && c.id !== id).toArray()
+    await db.cards.bulkPut(current.map((c) => ({ ...c, isSelf: undefined, updatedAt: now })))
+    if (id) {
+      const card = await db.cards.get(id)
+      if (card && !card.deletedAt) await db.cards.put({ ...card, isSelf: true, updatedAt: now })
+    }
+  })
 }
 
 /** 論理削除（同期先にも削除を伝えるため、レコード自体は残す） */
@@ -134,7 +150,7 @@ export async function deleteCard(id: string): Promise<void> {
     const card = await db.cards.get(id)
     if (!card) return
     // 名前・メモ・タグは削除時に消しておく
-    await db.cards.put({ ...card, name: '', memo: undefined, tags: [], updatedAt: now, deletedAt: now })
+    await db.cards.put({ ...card, name: '', memo: undefined, tags: [], isSelf: undefined, updatedAt: now, deletedAt: now })
     const related = await db.feedback.filter((f) => f.targetId.split('|').includes(id)).toArray()
     await db.feedback.bulkPut(related.map((f) => ({ ...f, note: undefined, updatedAt: now, deletedAt: now })))
     const logs = await db.logs.filter((l) => !l.deletedAt && l.memberIds.includes(id)).toArray()

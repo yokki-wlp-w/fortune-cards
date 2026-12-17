@@ -27,7 +27,10 @@ export function CardFace({
         <span className={`rounded-full px-2 py-0.5 ${style.chip}`}>
           {c.dayStem}・{el}
         </span>
-        {c.boundary && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">境界日</span>}
+        <span className="flex gap-1">
+          {card.isSelf && <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-white">自分</span>}
+          {c.boundary && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">境界日</span>}
+        </span>
       </div>
       <div className={`${lg ? 'my-2 text-7xl' : 'my-1 text-5xl'} leading-none`} aria-hidden>
         {animal.emoji}

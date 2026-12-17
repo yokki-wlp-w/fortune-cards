@@ -11,7 +11,7 @@ import {
   type ProfileItem,
 } from '../content'
 import { FacesDiagram } from './FacesDiagram'
-import { deleteCard, type CardRecord, type FeedbackRecord } from '../db/db'
+import { deleteCard, setSelfCard, type CardRecord, type FeedbackRecord } from '../db/db'
 import { CardFace } from './CardFace'
 import { CardForm } from './CardForm'
 import { RecordCaseButton } from './CaseList'
@@ -177,6 +177,9 @@ export function CardDetail({ id }: { id: string }) {
               年運を見る
             </Button>
             <RecordCaseButton kind="person" members={[card]} className="col-span-2" />
+            <Button className="col-span-2" onClick={() => void setSelfCard(card.isSelf ? null : card.id)}>
+              {card.isSelf ? '✓ 自分のカード（解除する）' : '自分のカードにする'}
+            </Button>
             <Button onClick={() => setEditing(true)}>編集</Button>
             <Button variant="danger" onClick={remove}>
               削除

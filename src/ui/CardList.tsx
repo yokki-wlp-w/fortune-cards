@@ -28,6 +28,20 @@ export function CardList() {
 
   return (
     <div className="space-y-4">
+      <button
+        type="button"
+        onClick={() => navigate('/quick')}
+        className="flex w-full items-center gap-3 rounded-2xl bg-gradient-to-r from-fuchsia-500 via-indigo-500 to-sky-500 p-4 text-left text-white shadow-md transition active:scale-[0.99]"
+      >
+        <span className="text-4xl" aria-hidden>
+          🔮
+        </span>
+        <span>
+          <span className="block text-lg font-black">その場で動物占い</span>
+          <span className="block text-xs opacity-90">目の前の人を占って、あなたとの相性まで見せられます</span>
+        </span>
+      </button>
+
       <div className="flex gap-2">
         <input
           type="search"

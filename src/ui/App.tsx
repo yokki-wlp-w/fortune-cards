@@ -6,6 +6,7 @@ import { CardDetail } from './CardDetail'
 import { CardList } from './CardList'
 import { CaseList } from './CaseList'
 import { CompatView } from './CompatView'
+import { QuickView } from './QuickView'
 import { SettingsView } from './SettingsView'
 import { StatsView } from './StatsView'
 import { TeamView } from './TeamView'
@@ -55,6 +56,9 @@ function SyncButton() {
 export function App() {
   const { path, params } = useHashRoute()
   const active = path.startsWith('/card/') ? '/' : path === '/cases' ? '/stats' : path
+
+  // その場で診断は、目の前の人に見せる画面なので、メニューや他の人の情報を出さない
+  if (path === '/quick') return <QuickView />
 
   let page
   if (path.startsWith('/card/')) page = <CardDetail key={path} id={decodeURIComponent(path.slice(6))} />

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { db, deleteCard, deleteCase, deleteViewLog, recordView, saveCard, saveCase, setFeedback, setMeta, viewLogId } from '../db/db'
+import { db, deleteCard, deleteCase, deleteViewLog, recordView, saveCard, saveCase, setFeedback, setMeta, setSelfCard, viewLogId } from '../db/db'
 import { mergeRecords } from './merge'
 import { decryptEnvelope, encryptText, isEncrypted, normalizePassphrase, passphraseCode, WrongPassphraseError } from './crypto'
 import { applySnapshot, buildSnapshot, META_PASSPHRASE, parse, PassphraseRequiredError, serialize } from './sync'
@@ -144,6 +144,24 @@ describe('同期の往復', () => {
     await deleteViewLog(viewLogId('team', [a, b, c]))
     await deleteCase(caseId)
     expect((await db.cases.get(caseId))?.title).toBe('')
+  })
+
+  it('自分のカードは1枚だけになり、同期でも引き継がれる', async () => {
+    const a = await saveCard({ name: 'A', birthDate: '1990-05-15', tags: [] })
+    const b = await saveCard({ name: 'B', birthDate: '1988-12-01', tags: [] })
+    await setSelfCard(a)
+    await new Promise((r) => setTimeout(r, 5))
+    await setSelfCard(b)
+    expect((await db.cards.get(a))?.isSelf).toBeUndefined()
+    expect((await db.cards.get(b))?.isSelf).toBe(true)
+    await saveCard({ id: b, name: 'B2', birthDate: '1988-12-01', tags: [] }) // 編集しても外れない
+    expect((await db.cards.get(b))?.isSelf).toBe(true)
+    const file = await serialize(await buildSnapshot())
+    await db.cards.clear()
+    await applySnapshot(await parse(file))
+    expect((await db.cards.get(b))?.isSelf).toBe(true)
+    await setSelfCard(null)
+    expect((await db.cards.toArray()).some((c) => c.isSelf)).toBe(false)
   })
 
   it('古い版で作ったファイル（ログ・ケースなし）も読める', async () => {

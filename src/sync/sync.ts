@@ -71,6 +71,7 @@ function sanitizeCard(raw: unknown): CardRecord | null {
       memo: isStr(r.memo) ? r.memo.slice(0, 2000) : undefined,
       engineVersion: ENGINE_VERSION,
       derived: computeChart(r.birthDate),
+      isSelf: r.isSelf === true ? true : undefined,
       createdAt: isNum(r.createdAt) ? r.createdAt : r.updatedAt,
       updatedAt: r.updatedAt,
       deletedAt: isNum(r.deletedAt) ? r.deletedAt : undefined,
