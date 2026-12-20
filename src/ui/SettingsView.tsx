@@ -19,6 +19,7 @@ import {
   syncWithFile,
   type SyncStats,
 } from '../sync/sync'
+import { CloudPanel } from './CloudPanel'
 import { normalizePassphrase, passphraseCode } from '../sync/crypto'
 import { Button, Notice, Panel, formatDateTime } from './common'
 import { useMeta } from './hooks'
@@ -141,7 +142,7 @@ function HandleSync() {
         <p className="mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
           準備完了です。同期ファイル：<span className="font-semibold">{fileName}</span>
           <br />
-          カードを追加・編集したあとに「今すぐ同期」（または画面右上の「同期」）を押してください。
+          カードを追加・編集したあとに「今すぐ同期」を押してください。
         </p>
       ) : (
         <div className="mt-3 rounded-xl bg-slate-50 p-3">
@@ -327,19 +328,17 @@ export function SettingsView() {
   const direct = canUseFileHandle()
   return (
     <div className="space-y-4">
-      <Panel title="端末間の同期" action={<span className="text-xs text-slate-500">最終同期：{lastSync ? formatDateTime(lastSync) : 'まだ'}</span>}>
-        {direct ? <HandleSync /> : <ManualSync />}
-      </Panel>
-      {direct && (
-        <details className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-          <summary className="cursor-pointer text-sm font-bold">手動で同期する（ファイルを選ぶ方式）</summary>
-          <div className="mt-3">
-            <ManualSync />
-          </div>
-        </details>
-      )}
-      <PassphrasePanel />
+      <CloudPanel />
       <BackupPanel />
+      <details className="rounded-2xl bg-slate-100 p-4 ring-1 ring-slate-200">
+        <summary className="cursor-pointer text-sm font-bold text-slate-600">以前の同期方式（OneDrive のファイル）</summary>
+        <div className="mt-3 space-y-4">
+          <Panel title="ファイルで同期" action={<span className="text-xs text-slate-500">最終同期：{lastSync ? formatDateTime(lastSync) : 'まだ'}</span>}>
+            {direct ? <HandleSync /> : <ManualSync />}
+          </Panel>
+          <PassphrasePanel />
+        </div>
+      </details>
       <Panel title="このアプリについて">
         <div className="space-y-2">
           <Notice>{NOTICE_REFERENCE}</Notice>
@@ -347,8 +346,8 @@ export function SettingsView() {
           <Notice>{NOTICE_ANIMAL}</Notice>
         </div>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-700">
-          <li>データはこの端末の中だけに保存され、外部のサーバーには送信されません。</li>
-          <li>同期は、あなたが選んだ同期ファイルを読み書きすることで行います。</li>
+          <li>自動同期を使わない場合、データはこの端末の中だけに保存されます。</li>
+          <li>自動同期を使う場合は、この端末で暗号化してから Google の Firebase（東京）に保存します。パスフレーズは送信しないため、Google 側から内容は読めません。</li>
           <li>iPhone では、共有ボタンから「ホーム画面に追加」するとアプリのように使えます。ホーム画面のアプリと Safari ではデータの保存場所が別になるため、どちらか一方で使ってください。</li>
           <li>文章はあらかじめ用意したテンプレートの組み合わせで、AI による生成は行っていません。</li>
         </ul>

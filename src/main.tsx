@@ -3,8 +3,9 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './ui/App'
 import { refreshDerived } from './db/db'
+import { startAutoSync } from './cloud/autoSync'
 
-void refreshDerived()
+void refreshDerived().finally(() => startAutoSync())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

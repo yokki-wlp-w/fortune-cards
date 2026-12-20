@@ -12,6 +12,7 @@
   "dependencies": {
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
+    "firebase": "^13.5.1",
     "lunar-typescript": "^1.8.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

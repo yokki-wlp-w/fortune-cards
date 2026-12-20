@@ -2,7 +2,7 @@
 // 「同期ファイルを読む → 端末内データと統合 → 書き戻す」を1回の操作で行う。サーバーや外部 API は使わない。
 import { ENGINE_VERSION, computeChart } from '../engine'
 import { SYSTEM_IDS } from '../content'
-import { db, getMeta, setMeta, type CardRecord, type CaseRecord, type FeedbackRecord, type ViewLogRecord } from '../db/db'
+import { db, getMeta, setMeta, type CardRecord, type CaseRecord, type FeedbackRecord, type Syncable, type ViewLogRecord } from '../db/db'
 import { mergeRecords } from './merge'
 import { decryptEnvelope, encryptText, isEncrypted } from './crypto'
 
@@ -141,6 +141,14 @@ function sanitizeCase(raw: unknown): CaseRecord | null {
     updatedAt: r.updatedAt,
     deletedAt: isNum(r.deletedAt) ? r.deletedAt : undefined,
   }
+}
+
+export const SYNC_TABLES = ['cards', 'feedback', 'logs', 'cases'] as const
+export type SyncTable = (typeof SYNC_TABLES)[number]
+
+/** 外から受け取った1件を検証する（自動同期用）。不正なら null */
+export function sanitizeRecord(table: SyncTable, raw: unknown): Syncable | null {
+  return { cards: sanitizeCard, feedback: sanitizeFeedback, logs: sanitizeLog, cases: sanitizeCase }[table](raw)
 }
 
 /** ファイルの中身を読み取る。空なら null（新規の同期ファイル） */

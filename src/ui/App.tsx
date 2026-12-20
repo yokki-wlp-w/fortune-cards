@@ -1,7 +1,5 @@
-import { useState } from 'react'
-import { useLiveQuery } from 'dexie-react-hooks'
 import { NOTICE_REFERENCE } from '../content'
-import { canUseFileHandle, getSyncFileName, syncWithFile } from '../sync/sync'
+import { syncNow, useCloud, type CloudStatus } from '../cloud/autoSync'
 import { CardDetail } from './CardDetail'
 import { CardList } from './CardList'
 import { CaseList } from './CaseList'
@@ -23,32 +21,26 @@ const TABS = [
 ]
 const idList = (v: string | null): string[] => (v ? v.split(',').filter(Boolean) : [])
 
-/** ヘッダーの同期ボタン。同期ファイルが決まっている PC では押すだけで同期する */
-function SyncButton() {
-  const fileName = useLiveQuery(getSyncFileName)
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
+const CLOUD_LABEL: Record<CloudStatus, string> = {
+  loading: '…',
+  signedOut: '同期の設定',
+  needPassphrase: '⚠ 同期の確認',
+  syncing: '🔄 同期中…',
+  synced: '✓ 同期済み',
+  offline: 'オフライン',
+  error: '⚠ 同期の確認',
+}
 
-  const onClick = async () => {
-    if (!canUseFileHandle() || !fileName) return navigate('/settings')
-    setState('busy')
-    try {
-      await syncWithFile()
-      setState('done')
-    } catch {
-      setState('error')
-      navigate('/settings')
-    }
-    setTimeout(() => setState('idle'), 2500)
-  }
-  const label = { idle: '同期', busy: '同期中…', done: '同期しました', error: '同期できません' }[state]
+/** ヘッダーの同期状態。押すと今すぐ同期する。設定や確認が必要なときは設定画面へ */
+function SyncButton() {
+  const { status } = useCloud()
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={state === 'busy'}
-      className="min-h-10 rounded-full bg-white/15 px-4 text-sm font-semibold text-white hover:bg-white/25 disabled:opacity-60"
+      onClick={() => (status === 'synced' || status === 'offline' ? void syncNow() : navigate('/settings'))}
+      className="min-h-10 rounded-full bg-white/15 px-4 text-sm font-semibold text-white hover:bg-white/25"
     >
-      🔄 {label}
+      {CLOUD_LABEL[status]}
     </button>
   )
 }

@@ -1,4 +1,4 @@
-// 端末内の保存（IndexedDB / Dexie）。データは端末の外に送信しない。
+// 端末内の保存（IndexedDB / Dexie）。端末の外に送るのは src/cloud の自動同期だけで、暗号化してから送る。
 import Dexie, { type Table } from 'dexie'
 import { ENGINE_VERSION, computeChart, type DerivedChart } from '../engine'
 import type { SystemId } from '../content'
@@ -83,6 +83,8 @@ class AppDB extends Dexie {
   logs!: Table<ViewLogRecord, string>
   cases!: Table<CaseRecord, string>
   meta!: Table<MetaRecord, string>
+  /** 自動同期：クラウド側にあると分かっている版（key は「テーブル名:id」、u は更新日時） */
+  cloud!: Table<{ key: string; u: number }, string>
   constructor() {
     super('fortune-cards')
     this.version(1).stores({
@@ -94,6 +96,7 @@ class AppDB extends Dexie {
       logs: 'id, kind, updatedAt',
       cases: 'id, updatedAt',
     })
+    this.version(3).stores({ cloud: 'key' })
   }
 }
 

@@ -84,6 +84,11 @@ export function CardList() {
           <Button variant="primary" className="mt-4" onClick={() => setAdding(true)}>
             最初のカードを追加
           </Button>
+          <p className="mt-4">
+            <button type="button" onClick={() => navigate('/settings')} className="min-h-10 text-sm font-semibold text-indigo-700">
+              他の端末で使っている方はこちら（ログイン）
+            </button>
+          </p>
         </div>
       ) : shown.length === 0 ? (
         <p className="py-10 text-center text-slate-500">条件に合うカードがありません</p>
